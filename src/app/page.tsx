@@ -28,6 +28,12 @@ export default function Home() {
       note: 'FULL ARCHIVAL CASE STUDIES',
     },
     {
+      domain: 'Pinterest.com',
+      path: '/hprxject',
+      href: 'https://www.pinterest.com/hprxject/',
+      note: 'VISUAL MOODBOARD & REFERENCES',
+    },
+    {
       domain: 'Discord.com',
       path: `/${contact.discord || 'hprxject'}`,
       href: contact.discordUrl || 'https://discord.com',
@@ -76,8 +82,12 @@ export default function Home() {
         {/* Visually hidden H1 for semantic hierarchy & SEO */}
         <h1 className="sr-only">Hprxject — Graphic Design Archive</h1>
 
-        {/* Content Object: Rotating Project Cards Showcase with HPRXJECT overlay */}
-        <HeroProjectCards projects={featuredProjects} />
+        {/* Content Object: Moving Project Cards OR Uploaded GIF */}
+        <HeroProjectCards
+          projects={featuredProjects}
+          heroMode={site.heroMode}
+          heroGif={site.heroGif}
+        />
 
         {/* Bottom Registration Strip & Garis Pemisah */}
         <div
@@ -140,7 +150,10 @@ export default function Home() {
         as="section"
         className="catalog-section container"
         aria-label="Featured Works Catalog"
-        style={{ position: 'relative' }}
+        style={{
+          position: 'relative',
+          marginTop: 'clamp(3rem, 7vw, 6rem)',
+        }}
       >
         {/* Crop Marks */}
         <CropMark position="top-left" gap={12} />
@@ -156,9 +169,9 @@ export default function Home() {
           <SheetLabel current={2} total={4} label="CATALOG" />
         </div>
 
-        {/* Archive heading */}
+        {/* Project heading */}
         <ScrambleTitle
-          text="Archive"
+          text="Project"
           as="h2"
           style={{
             fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
@@ -178,12 +191,15 @@ export default function Home() {
       {/* ── 3. About Section (Dossier / Profile) ───────────────────── */}
       <ArchivalReveal
         as="section"
+        id="about"
         className="container"
         aria-label="About and Dossier"
         style={{
           position: 'relative',
+          marginTop: 'clamp(3rem, 7vw, 6rem)',
           paddingTop: 0,
           paddingBottom: 'var(--space-24)',
+          scrollMarginTop: '5rem',
         }}
       >
         {/* Crop Marks */}
@@ -483,12 +499,15 @@ export default function Home() {
       {/* ── 4. Contact Section (Correspondence / Channels) ─────────── */}
       <ArchivalReveal
         as="section"
+        id="contact"
         className="container"
         aria-label="Contact and Channels"
         style={{
           position: 'relative',
+          marginTop: 'clamp(3rem, 7vw, 6rem)',
           paddingTop: 0,
           paddingBottom: 'var(--space-24)',
+          scrollMarginTop: '5rem',
         }}
       >
         {/* Crop Marks */}
@@ -534,8 +553,7 @@ export default function Home() {
               opacity: 0.85,
             }}
           >
-            For identity commissions, print direction, or publication collaborations,
-            reach out directly via email or social communication networks.
+            Feel free to reach out!
           </p>
         </header>
 

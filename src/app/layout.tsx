@@ -60,7 +60,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={jetbrainsMono.variable}>
+      <body className={jetbrainsMono.variable} suppressHydrationWarning>
         {/* Grain overlay — fixed, pointer-events none */}
         <div className="grain-overlay" aria-hidden="true" />
 

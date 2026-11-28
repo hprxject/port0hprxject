@@ -51,6 +51,7 @@ export default function AdminPage() {
   const [plates, setPlates] = useState<PlateItem[]>([])
 
   const [loading, setLoading] = useState(false)
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [successData, setSuccessData] = useState<{
     slug: string
@@ -62,7 +63,17 @@ export default function AdminPage() {
 
   const [projectsList, setProjectsList] = useState<ProjectItem[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const gifInputRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
+
+  // Hero showcase mode state (Moving Cards vs GIF)
+  const [heroMode, setHeroMode] = useState<'cards' | 'gif'>('cards')
+  const [heroGifUrl, setHeroGifUrl] = useState('')
+  const [heroGifFile, setHeroGifFile] = useState<File | null>(null)
+  const [heroGifPreview, setHeroGifPreview] = useState('')
+  const [heroSaving, setHeroSaving] = useState(false)
+  const [heroNotice, setHeroNotice] = useState('')
+  const [isDraggingGif, setIsDraggingGif] = useState(false)
 
   // Auto-slugify when title changes in new project mode
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,20 +88,53 @@ export default function AdminPage() {
     }
   }
 
-  // Handle adding image files (supports multiple selection)
+  // Shared helper to append selected/dropped image files
+  const addImageFiles = (rawFiles: File[]) => {
+    const files = rawFiles.filter((file) => file.type.startsWith('image/'))
+    if (files.length === 0) return
+
+    const newItems: PlateItem[] = files.map((file, idx) => ({
+      id: `new-${Date.now()}-${idx}-${Math.random()}`,
+      type: 'new',
+      previewUrl: URL.createObjectURL(file),
+      file,
+      alt: `${title || 'Project'} visual plate`,
+    }))
+    setPlates((prev) => [...prev, ...newItems])
+  }
+
+  // Handle adding image files via file picker
   const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || [])
-    if (files.length > 0) {
-      const newItems: PlateItem[] = files.map((file, idx) => ({
-        id: `new-${Date.now()}-${idx}-${Math.random()}`,
-        type: 'new',
-        previewUrl: URL.createObjectURL(file),
-        file,
-        alt: `${title || 'Project'} visual plate`,
-      }))
-      setPlates((prev) => [...prev, ...newItems])
-    }
+    addImageFiles(Array.from(e.target.files || []))
     if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  // Drag-and-drop handlers for image upload
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDraggingFiles(true)
+  }
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (!isDraggingFiles) setIsDraggingFiles(true)
+  }
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+      setIsDraggingFiles(false)
+    }
+  }
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDraggingFiles(false)
+    addImageFiles(Array.from(e.dataTransfer.files || []))
   }
 
   // Move plate position up or down
@@ -124,8 +168,77 @@ export default function AdminPage() {
     }
   }
 
+  // Load hero showcase configuration
+  const loadHeroConfig = async () => {
+    try {
+      const res = await fetch('/api/admin/hero')
+      const data = await res.json()
+      if (data.success) {
+        setHeroMode(data.heroMode === 'gif' ? 'gif' : 'cards')
+        setHeroGifUrl(data.heroGif || '')
+        setHeroGifPreview(data.heroGif || '')
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const saveHeroConfig = async (nextMode: 'cards' | 'gif', fileToUpload?: File | null) => {
+    setHeroSaving(true)
+    setHeroNotice('')
+    setErrorMsg('')
+    try {
+      const fd = new FormData()
+      fd.append('heroMode', nextMode)
+      if (fileToUpload) {
+        fd.append('gifFile', fileToUpload)
+      }
+      const res = await fetch('/api/admin/hero', {
+        method: 'POST',
+        body: fd,
+      })
+      const data = await res.json()
+      if (!data.success) {
+        throw new Error(data.error || 'Gagal menyimpan mode hero.')
+      }
+      setHeroMode(data.heroMode)
+      if (data.heroGif) {
+        setHeroGifUrl(data.heroGif)
+        setHeroGifPreview(data.heroGif)
+      }
+      setHeroGifFile(null)
+      setHeroNotice(
+        data.heroMode === 'gif'
+          ? 'Mode Hero aktif: GIF Showcase.'
+          : 'Mode Hero aktif: Animasi Kartu Bergerak.'
+      )
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Gagal menyimpan pengaturan hero.')
+    } finally {
+      setHeroSaving(false)
+    }
+  }
+
+  const handleHeroModeSwitch = (mode: 'cards' | 'gif') => {
+    setHeroMode(mode)
+    setHeroNotice('')
+    if (mode === 'cards') {
+      saveHeroConfig('cards')
+    } else if (heroGifUrl && !heroGifFile) {
+      saveHeroConfig('gif')
+    }
+  }
+
+  const handleGifFilePicked = (file: File | null) => {
+    if (!file || !file.type.startsWith('image/')) return
+    setHeroGifFile(file)
+    setHeroGifPreview(URL.createObjectURL(file))
+    setHeroNotice('')
+  }
+
   useEffect(() => {
     loadProjects()
+    loadHeroConfig()
   }, [])
 
   // Start editing an existing project
@@ -502,6 +615,193 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* ── Hero Showcase Mode Toggle (Moving Cards vs GIF) ── */}
+        <section
+          aria-label="Pengaturan Tampilan Hero Overview"
+          style={{
+            border: '1px solid var(--line)',
+            padding: 'var(--space-6)',
+            marginBottom: 'var(--space-12)',
+            backgroundColor: 'var(--bg)',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 'var(--space-4)',
+              paddingBottom: 'var(--space-3)',
+              marginBottom: 'var(--space-6)',
+              borderBottom: '1px solid var(--line)',
+            }}
+          >
+            <span className="label" style={{ fontSize: 'var(--text-xs)', color: 'var(--ink)', letterSpacing: '0.16em' }}>
+              OVERVIEW HERO DISPLAY // {heroMode === 'gif' ? 'GIF MODE' : 'MOVING CARDS'}
+            </span>
+            {heroNotice && (
+              <span className="label" style={{ fontSize: 'var(--text-xs)', color: 'var(--ink)' }}>
+                ✓ {heroNotice}
+              </span>
+            )}
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 'var(--space-3)',
+              marginBottom: heroMode === 'gif' ? 'var(--space-6)' : 0,
+            }}
+          >
+            <button
+              type="button"
+              disabled={heroSaving}
+              onClick={() => handleHeroModeSwitch('cards')}
+              className="label"
+              aria-pressed={heroMode === 'cards'}
+              style={{
+                minHeight: 44,
+                padding: '0 var(--space-4)',
+                border: `1px solid ${heroMode === 'cards' ? 'var(--ink)' : 'var(--line)'}`,
+                backgroundColor: heroMode === 'cards' ? 'var(--ink)' : 'transparent',
+                color: heroMode === 'cards' ? '#FFFFFF' : 'var(--fg)',
+                fontSize: 'var(--text-xs)',
+                letterSpacing: '0.14em',
+                cursor: heroSaving ? 'wait' : 'pointer',
+              }}
+            >
+              [1] ANIMASI KARTU BERGERAK
+            </button>
+
+            <button
+              type="button"
+              disabled={heroSaving}
+              onClick={() => handleHeroModeSwitch('gif')}
+              className="label"
+              aria-pressed={heroMode === 'gif'}
+              style={{
+                minHeight: 44,
+                padding: '0 var(--space-4)',
+                border: `1px solid ${heroMode === 'gif' ? 'var(--ink)' : 'var(--line)'}`,
+                backgroundColor: heroMode === 'gif' ? 'var(--ink)' : 'transparent',
+                color: heroMode === 'gif' ? '#FFFFFF' : 'var(--fg)',
+                fontSize: 'var(--text-xs)',
+                letterSpacing: '0.14em',
+                cursor: heroSaving ? 'wait' : 'pointer',
+              }}
+            >
+              [2] UPLOAD GIF SAJA
+            </button>
+          </div>
+
+          {heroMode === 'gif' && (
+            <div>
+              <input
+                ref={gifInputRef}
+                type="file"
+                accept="image/gif,image/webp,image/png,image/jpeg"
+                onChange={(e) => {
+                  handleGifFilePicked(e.target.files?.[0] || null)
+                  if (gifInputRef.current) gifInputRef.current.value = ''
+                }}
+                style={{ display: 'none' }}
+              />
+
+              <div
+                onClick={() => gifInputRef.current?.click()}
+                onDragEnter={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setIsDraggingGif(true)
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  if (!isDraggingGif) setIsDraggingGif(true)
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setIsDraggingGif(false)
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setIsDraggingGif(false)
+                  handleGifFilePicked(e.dataTransfer.files?.[0] || null)
+                }}
+                style={{
+                  border: isDraggingGif ? '1px dashed var(--ink)' : '1px dashed var(--line)',
+                  padding: 'var(--space-6)',
+                  backgroundColor: isDraggingGif ? 'rgba(28, 129, 218, 0.08)' : 'rgba(255, 255, 255, 0.01)',
+                  cursor: 'pointer',
+                  textAlign: 'center',
+                  marginBottom: 'var(--space-4)',
+                }}
+              >
+                <span className="label" style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--ink)', marginBottom: 'var(--space-1)' }}>
+                  {isDraggingGif
+                    ? 'LEPAS FILE GIF DI SINI'
+                    : heroGifPreview
+                      ? 'KLIK ATAU DRAG & DROP UNTUK GANTI FILE GIF'
+                      : '+ PILIH ATAU DRAG & DROP FILE GIF DI SINI'}
+                </span>
+                <span className="label" style={{ fontSize: '10px', opacity: 0.5 }}>
+                  Format utama: .GIF (juga mendukung .WebP / .PNG / .JPG)
+                </span>
+              </div>
+
+              {heroGifPreview && (
+                <div
+                  style={{
+                    border: '1px solid var(--line)',
+                    marginBottom: 'var(--space-4)',
+                    overflow: 'hidden',
+                    backgroundColor: 'var(--bg)',
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={heroGifPreview}
+                    alt="Preview GIF Hero"
+                    style={{
+                      width: '100%',
+                      maxHeight: 280,
+                      objectFit: 'contain',
+                      display: 'block',
+                    }}
+                  />
+                </div>
+              )}
+
+              {(heroGifFile || heroGifUrl) && (
+                <button
+                  type="button"
+                  disabled={heroSaving}
+                  onClick={() => saveHeroConfig('gif', heroGifFile)}
+                  className="label"
+                  style={{
+                    minHeight: 44,
+                    padding: '0 var(--space-6)',
+                    border: '1px solid var(--ink)',
+                    backgroundColor: 'var(--ink)',
+                    color: '#FFFFFF',
+                    fontSize: 'var(--text-xs)',
+                    letterSpacing: '0.14em',
+                    cursor: heroSaving ? 'wait' : 'pointer',
+                  }}
+                >
+                  {heroSaving ? 'MENYIMPAN...' : heroGifFile ? 'SIMPAN & AKTIFKAN GIF' : 'PERBARUI MODE GIF'}
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+
         {/* ── Main Intake & Revision Form ── */}
         <form
           ref={formRef}
@@ -649,6 +949,7 @@ export default function AdminPage() {
               >
                 <option value="Brand Identity">Brand Identity</option>
                 <option value="Poster Systems">Poster Systems</option>
+                <option value="Social Media">Social Media</option>
                 <option value="Packaging">Packaging</option>
                 <option value="Art Direction">Art Direction</option>
                 <option value="Editorial Design">Editorial Design</option>
@@ -805,10 +1106,14 @@ export default function AdminPage() {
             {/* If plates exist, display ordered plates manager */}
             {plates.length > 0 ? (
               <div
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
                 style={{
-                  border: '1px solid var(--line)',
+                  border: isDraggingFiles ? '1px dashed var(--ink)' : '1px solid var(--line)',
                   padding: 'var(--space-4)',
-                  backgroundColor: 'rgba(255, 255, 255, 0.01)',
+                  backgroundColor: isDraggingFiles ? 'rgba(28, 129, 218, 0.08)' : 'rgba(255, 255, 255, 0.01)',
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
@@ -935,20 +1240,24 @@ export default function AdminPage() {
                     letterSpacing: '0.12em',
                   }}
                 >
-                  + TAMBAH GAMBAR LAINNYA
+                  {isDraggingFiles ? 'LEPAS GAMBAR DI SINI' : '+ TAMBAH / DROP GAMBAR LAINNYA'}
                 </button>
               </div>
             ) : (
               /* Dropzone button when no plates are selected yet */
               <div
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
                 style={{
-                  border: '1px dashed var(--line)',
+                  border: isDraggingFiles ? '1px dashed var(--ink)' : '1px dashed var(--line)',
                   padding: 'var(--space-8) var(--space-6)',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: 'rgba(255, 255, 255, 0.01)',
+                  backgroundColor: isDraggingFiles ? 'rgba(28, 129, 218, 0.08)' : 'rgba(255, 255, 255, 0.01)',
                   cursor: 'pointer',
                   textAlign: 'center',
                 }}
@@ -963,7 +1272,9 @@ export default function AdminPage() {
                     marginBottom: 'var(--space-2)',
                   }}
                 >
-                  + PILIH GAMBAR DARI KOMPUTER (BISA PILIH BANYAK SEKALIGUS)
+                  {isDraggingFiles
+                    ? 'LEPAS GAMBAR DI SINI UNTUK MENGUPLOAD'
+                    : '+ PILIH ATAU DRAG & DROP GAMBAR (BISA BANYAK SEKALIGUS)'}
                 </span>
                 <span className="label" style={{ fontSize: '10px', opacity: 0.5 }}>
                   Mendukung JPG, PNG, WebP, SVG. Gambar akan disusun vertikal bersambung tanpa gap.

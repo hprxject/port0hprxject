@@ -1,23 +1,32 @@
 'use client'
 
-import React, { useState, useRef } from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import type { ProjectWithIndex } from '@/lib/content'
 import { useScrambleText } from './ScrambleTitle'
 
 interface HeroProjectCardsProps {
   projects: ProjectWithIndex[]
+  heroMode?: 'cards' | 'gif'
+  heroGif?: string
 }
 
-export function HeroProjectCards({ projects }: HeroProjectCardsProps) {
+export function HeroProjectCards({
+  projects,
+  heroMode = 'cards',
+  heroGif,
+}: HeroProjectCardsProps) {
   const items = projects.slice(0, 5)
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null)
   const { displayText: scrambleBrand, elementRef: brandRef } = useScrambleText('HPRXJECT', { speed: 38 })
 
+  const isGifMode = heroMode === 'gif' && Boolean(heroGif)
+
   // Duplicate items enough for seamless loop (need at least 3x for smooth visual)
   const loopItems = [...items, ...items, ...items]
 
-  if (!items || items.length === 0) return null
+  if (!isGifMode && (!items || items.length === 0)) return null
 
   return (
     <div
@@ -32,20 +41,20 @@ export function HeroProjectCards({ projects }: HeroProjectCardsProps) {
             aria-hidden="true"
           />
           <span className="label" style={{ fontSize: 'var(--text-xs)', color: 'var(--ink)', letterSpacing: '0.14em' }}>
-            ARCHIVE SHOWCASE // RECENT PLATES
+            {isGifMode ? 'ARCHIVE SHOWCASE // MOTION PLATE' : 'ARCHIVE SHOWCASE // RECENT PLATES'}
           </span>
         </div>
         <span className="label" style={{ fontSize: 'var(--text-xs)', opacity: 0.45, letterSpacing: '0.12em' }}>
-          {`${String(items.length).padStart(2, '0')} SPECIMENS`}
+          {isGifMode ? 'GIF LOOP' : `${String(items.length).padStart(2, '0')} SPECIMENS`}
         </span>
       </div>
 
-      {/* Continuous scrolling cards track */}
+      {/* Continuous scrolling cards track OR cropped GIF showcase */}
       <div className="hero-scroll-viewport">
-        {/* HPRXJECT overlay — centered inside cards track, fades when card is hovered */}
+        {/* HPRXJECT overlay — always centered inside viewport */}
         <div
           ref={brandRef}
-          className={`hero-stage-brand-overlay${hoveredSlug ? ' is-faded' : ''}`}
+          className={`hero-stage-brand-overlay${!isGifMode && hoveredSlug ? ' is-faded' : ''}`}
           aria-hidden="true"
         >
           {scrambleBrand.split('').map((char, i) => (
@@ -53,7 +62,23 @@ export function HeroProjectCards({ projects }: HeroProjectCardsProps) {
           ))}
         </div>
 
-        <div className={`hero-scroll-track${hoveredSlug ? ' is-hovered' : ''}`}>
+        {isGifMode ? (
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={heroGif}
+              alt="HPRXJECT motion showcase"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+              }}
+            />
+            <div className="hero-scroll-card-tint" aria-hidden="true" />
+          </div>
+        ) : (
+          <div className={`hero-scroll-track${hoveredSlug ? ' is-hovered' : ''}`}>
           {loopItems.map((project, idx) => {
             const isThisHovered = hoveredSlug === project.slug + '-' + idx
 
@@ -68,12 +93,14 @@ export function HeroProjectCards({ projects }: HeroProjectCardsProps) {
               >
                 {/* Card image */}
                 <div className="hero-scroll-card-media">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={project.cover}
                     alt={project.title}
+                    fill
+                    sizes="(max-width: 767px) 220px, 340px"
+                    quality={95}
                     className="hero-scroll-card-img"
-                    loading="lazy"
+                    unoptimized={project.cover.endsWith('.svg')}
                   />
                   <div className="hero-scroll-card-tint" aria-hidden="true" />
                 </div>
@@ -97,7 +124,8 @@ export function HeroProjectCards({ projects }: HeroProjectCardsProps) {
               </Link>
             )
           })}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )

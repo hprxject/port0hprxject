@@ -28,6 +28,12 @@ export default function ContactPage() {
       note: 'FULL ARCHIVAL CASE STUDIES',
     },
     {
+      domain: 'Pinterest.com',
+      path: '/hprxject',
+      href: 'https://www.pinterest.com/hprxject/',
+      note: 'VISUAL MOODBOARD & REFERENCES',
+    },
+    {
       domain: 'Discord.com',
       path: `/${contact.discord || 'hprxject'}`,
       href: contact.discordUrl || 'https://discord.com/users/645627691050991617',
@@ -87,8 +93,7 @@ export default function ContactPage() {
               opacity: 0.85,
             }}
           >
-            For identity commissions, print direction, or publication collaborations,
-            reach out directly via email or social communication networks.
+            Feel free to reach out!
           </p>
         </header>
 

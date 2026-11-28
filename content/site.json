@@ -85,11 +85,13 @@
     }
   ],
   "heroText": "Graphic. Print. Archive.",
+  "heroMode": "gif",
   "ink": "#1C81DA",
   "locale": "en",
   "openGraph": {
     "title": "Hprxject — Blue Ink Archive",
     "description": "Graphic design archive. Identity, editorial, and print systems.",
     "image": "/og-image.png"
-  }
+  },
+  "heroGif": "/hero-showcase-1795859131675.png"
 }

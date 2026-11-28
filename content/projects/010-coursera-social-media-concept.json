@@ -1,0 +1,30 @@
+{
+  "title": "Coursera Social Media Concept",
+  "slug": "coursera-social-media-concept",
+  "category": "Social Media",
+  "year": 2026,
+  "client": "Personal Project",
+  "role": "Designer, Art Director",
+  "tools": [
+    "Illustrator",
+    "Photshop"
+  ],
+  "cover": "/projects/coursera-social-media-concept/plate-01.png",
+  "images": [
+    {
+      "src": "/projects/coursera-social-media-concept/plate-01.png",
+      "alt": "Coursera Social Media Concept visual plate 1"
+    },
+    {
+      "src": "/projects/coursera-social-media-concept/plate-02.png",
+      "alt": "Coursera Social Media Concept visual plate 2"
+    },
+    {
+      "src": "/projects/coursera-social-media-concept/plate-03.png",
+      "alt": "Coursera Social Media Concept visual plate 3"
+    }
+  ],
+  "description": "A concept series of social media posts for Coursera, built around a credible blue identity, clean layouts, and clear typographic hierarchy. Independent personal project, not affiliated with Coursera.",
+  "featured": true,
+  "order": 10
+}

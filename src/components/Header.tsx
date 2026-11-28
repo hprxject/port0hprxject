@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { NavOverlay } from './NavOverlay'
+import { usePathname } from 'next/navigation'
+import type { Route } from 'next'
 import { AdminPasscodeModal } from './AdminPasscodeModal'
 
 interface HeaderProps {
@@ -10,29 +11,10 @@ interface HeaderProps {
   nameShort: string
 }
 
-export function Header({ siteName, nameShort }: HeaderProps) {
-  const [navOpen, setNavOpen] = useState(false)
+export function Header({ siteName }: HeaderProps) {
   const [passcodeOpen, setPasscodeOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const menuBtnRef = useRef<HTMLButtonElement>(null)
-
-  // Close nav on Escape
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && navOpen) {
-        setNavOpen(false)
-        menuBtnRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [navOpen])
-
-  // Prevent body scroll when nav is open
-  useEffect(() => {
-    document.body.style.overflow = navOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [navOpen])
+  const pathname = usePathname()
 
   // Scroll shadow
   useEffect(() => {
@@ -40,6 +22,25 @@ export function Header({ siteName, nameShort }: HeaderProps) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  function handleLogoClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (pathname === '/') {
+      e.preventDefault()
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
+    }
+  }
+
+  function handleSectionScroll(e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) {
+    if (pathname === '/') {
+      e.preventDefault()
+      const target = document.getElementById(sectionId)
+      if (target) {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
+      }
+    }
+  }
 
   return (
     <>
@@ -55,59 +56,75 @@ export function Header({ siteName, nameShort }: HeaderProps) {
         }}
       >
         <div
-          className="container"
+          className="container header-inner"
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             height: '4.5rem',
+            gap: 'var(--space-3)',
           }}
         >
           {/* Site logo (PNG) */}
           <Link
             href="/"
+            onClick={handleLogoClick}
             aria-label={`${siteName} — home`}
+            className="header-logo-link"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              minHeight: 48,
+              minHeight: 44,
+              flexShrink: 0,
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
               alt={siteName}
-              style={{
-                height: 'clamp(36px, 4.5vw, 44px)',
-                width: 'auto',
-                maxWidth: 220,
-                objectFit: 'contain',
-                display: 'block',
-              }}
+              className="header-logo-img"
             />
           </Link>
 
-          {/* Right controls */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+          {/* Direct navigation + admin lock */}
+          <nav
+            aria-label="Main navigation"
+            className="header-nav"
+          >
+            <Link
+              href={'/work' as Route}
+              className={`label header-nav-btn${pathname?.startsWith('/work') ? ' is-active' : ''}`}
+            >
+              PROJECT
+            </Link>
+
+            <Link
+              href={'/#about' as Route}
+              onClick={(e) => handleSectionScroll(e, 'about')}
+              className="label header-nav-btn"
+            >
+              ABOUT
+            </Link>
+
+            <Link
+              href={'/#contact' as Route}
+              onClick={(e) => handleSectionScroll(e, 'contact')}
+              className="label header-nav-btn"
+            >
+              CONTACT
+            </Link>
+
             {/* Lock button for admin access */}
             <button
               type="button"
               onClick={() => setPasscodeOpen(true)}
-              className="label header-menu-btn"
+              className="label header-menu-btn header-lock-btn"
               aria-label="Admin Terminal Authentication"
               title="Admin Terminal"
-              style={{
-                minWidth: 44,
-                minHeight: 44,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '0 var(--space-3)',
-              }}
             >
               <svg
-                width="16"
-                height="16"
+                width="15"
+                height="15"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -120,38 +137,9 @@ export function Header({ siteName, nameShort }: HeaderProps) {
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             </button>
-
-            {/* Menu button */}
-            <button
-              id="nav-toggle"
-              ref={menuBtnRef}
-              onClick={() => setNavOpen(true)}
-              className="label header-menu-btn"
-              aria-expanded={navOpen}
-              aria-controls="nav-overlay"
-              aria-label="Buka navigasi"
-              style={{
-                minWidth: 44,
-                minHeight: 44,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                letterSpacing: '0.12em',
-              }}
-            >
-              MENU
-            </button>
-          </div>
+          </nav>
         </div>
       </header>
-
-      <NavOverlay
-        isOpen={navOpen}
-        onClose={() => {
-          setNavOpen(false)
-          menuBtnRef.current?.focus()
-        }}
-      />
 
       <AdminPasscodeModal
         isOpen={passcodeOpen}

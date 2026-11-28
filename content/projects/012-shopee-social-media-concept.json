@@ -1,0 +1,30 @@
+{
+  "title": "Shopee Social Media Concept",
+  "slug": "shopee-social-media-concept",
+  "category": "Social Media",
+  "year": 2026,
+  "client": "Personal Project",
+  "role": "Designer, Art Director",
+  "tools": [
+    "Illustrator",
+    "Photshop"
+  ],
+  "cover": "/projects/shopee-social-media-concept/plate-01.png",
+  "images": [
+    {
+      "src": "/projects/shopee-social-media-concept/plate-01.png",
+      "alt": "Shopee Social Media Concept visual plate 1"
+    },
+    {
+      "src": "/projects/shopee-social-media-concept/plate-02.png",
+      "alt": "Shopee Social Media Concept visual plate 2"
+    },
+    {
+      "src": "/projects/shopee-social-media-concept/plate-03.png",
+      "alt": "Shopee Social Media Concept visual plate 3"
+    }
+  ],
+  "description": "A personal project exploring social media post designs for Shopee. The focus is on capturing the high-energy feel of a leading e-commerce brand through its signature orange palette, bold promotional typography, and dynamic layouts, so sales campaigns, vouchers, and product highlights grab attention instantly in the feed. Created as an exercise in designing dense, promo-driven content that stays organized, readable, and consistent across a series of posts. This is an independent concept and is not affiliated with Shopee.",
+  "featured": true,
+  "order": 12
+}

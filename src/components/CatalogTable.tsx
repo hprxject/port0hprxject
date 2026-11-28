@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import type { Route } from 'next'
 import type { ProjectWithIndex } from '@/lib/content'
 
@@ -64,12 +65,14 @@ function CatalogEntry({ project }: CatalogEntryProps) {
 
           {/* 2. Tengah: Thumbnail Kecil (tanpa filter, tanpa animasi) */}
           <div className="catalog-thumb-frame" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={project.cover}
               alt=""
-              loading="lazy"
+              fill
+              sizes="(max-width: 767px) 80px, 120px"
+              quality={95}
               className="catalog-thumb-img"
+              unoptimized={project.cover.endsWith('.svg')}
             />
           </div>
 

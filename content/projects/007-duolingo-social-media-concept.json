@@ -1,0 +1,30 @@
+{
+  "title": "Duolingo Social Media Concept",
+  "slug": "duolingo-social-media-concept",
+  "category": "Social Media",
+  "year": 2026,
+  "client": "Personal Project",
+  "role": "Designer, Art Director",
+  "tools": [
+    "Illustrator",
+    "Photshop"
+  ],
+  "cover": "/projects/duolingo-social-media-concept/plate-01.png",
+  "images": [
+    {
+      "src": "/projects/duolingo-social-media-concept/plate-01.png",
+      "alt": "Duolingo Social Media Concept visual plate 1"
+    },
+    {
+      "src": "/projects/duolingo-social-media-concept/plate-02.png",
+      "alt": "Duolingo Social Media Concept visual plate 2"
+    },
+    {
+      "src": "/projects/duolingo-social-media-concept/plate-03.png",
+      "alt": "Duolingo Social Media Concept visual plate 3"
+    }
+  ],
+  "description": "A personal project exploring social media post designs for Duolingo. The focus is on capturing the brand's playful personality through bold colors, rounded shapes, and friendly typography, while keeping each post clear and easy to read in the feed. Created as an exercise in character-driven layouts, visual rhythm, and consistency across a series of posts. This is an independent concept and is not affiliated with Duolingo.",
+  "featured": true,
+  "order": 7
+}

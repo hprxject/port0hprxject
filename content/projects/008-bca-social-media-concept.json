@@ -1,0 +1,30 @@
+{
+  "title": "BCA Social Media Concept",
+  "slug": "bca-social-media-concept",
+  "category": "Social Media",
+  "year": 2026,
+  "client": "Personal Project",
+  "role": "Designer, Art Director",
+  "tools": [
+    "Illustrator",
+    "Photshop"
+  ],
+  "cover": "/projects/bca-social-media-concept/plate-01.png",
+  "images": [
+    {
+      "src": "/projects/bca-social-media-concept/plate-01.png",
+      "alt": "BCA Social Media Concept visual plate 1"
+    },
+    {
+      "src": "/projects/bca-social-media-concept/plate-02.png",
+      "alt": "BCA Social Media Concept visual plate 2"
+    },
+    {
+      "src": "/projects/bca-social-media-concept/plate-03.png",
+      "alt": "BCA Social Media Concept visual plate 3"
+    }
+  ],
+  "description": "A personal project exploring social media post designs for BCA. The focus is on conveying trust and professionalism through a clean blue-based palette, structured grid layouts, and clear typographic hierarchy, so financial information and promotions stay easy to read in the feed. Created as an exercise in designing for a corporate, trust-driven brand while keeping the visuals modern and approachable. This is an independent concept and is not affiliated with BCA.",
+  "featured": true,
+  "order": 8
+}

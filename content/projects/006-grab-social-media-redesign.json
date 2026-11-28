@@ -1,0 +1,30 @@
+{
+  "title": "Grab Social Media Redesign",
+  "slug": "grab-social-media-redesign",
+  "category": "Social Media",
+  "year": 2026,
+  "client": "Personal Project",
+  "role": "Designer, Art Director",
+  "tools": [
+    "Illustrator",
+    "Photshop"
+  ],
+  "cover": "/projects/grab-social-media-redesign/plate-01.png",
+  "images": [
+    {
+      "src": "/projects/grab-social-media-redesign/plate-01.png",
+      "alt": "Grab Social Media Redesign visual plate 1"
+    },
+    {
+      "src": "/projects/grab-social-media-redesign/plate-02.png",
+      "alt": "Grab Social Media Redesign visual plate 2"
+    },
+    {
+      "src": "/projects/grab-social-media-redesign/plate-03.png",
+      "alt": "Grab Social Media Redesign visual plate 3"
+    }
+  ],
+  "description": "A personal project exploring social media post designs for Grab. The focus is on staying true to Grab's recognizable green visual identity while using clean layouts and a clear text hierarchy, so promo messages and information read quickly in the feed. Created as an exercise in layout, typography, and visual consistency across a series of posts. This is an independent concept and is not affiliated with Grab.",
+  "featured": true,
+  "order": 6
+}

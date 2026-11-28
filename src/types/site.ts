@@ -46,6 +46,8 @@ export interface SiteConfig {
   contact: SiteContact
   clients?: Array<SiteClient | string>
   heroText: string
+  heroMode?: 'cards' | 'gif'
+  heroGif?: string
   ink: string
   locale: string
   openGraph: SiteOpenGraph

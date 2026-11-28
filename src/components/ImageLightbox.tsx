@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import Image from 'next/image'
 
 interface LightboxImage {
   src: string
@@ -186,18 +187,23 @@ export function ImageLightbox({ images }: ImageLightboxProps) {
                 lineHeight: 0,
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={img.src}
                 alt={img.alt || `Visual plate ${i + 1}`}
-                loading={i === 0 ? 'eager' : 'lazy'}
+                width={1600}
+                height={1200}
+                sizes="(max-width: 767px) 100vw, 1200px"
+                quality={95}
+                priority={i === 0}
                 draggable={false}
                 onContextMenu={(e) => e.preventDefault()}
                 className="project-plate-img"
+                unoptimized={img.src.endsWith('.svg')}
                 style={{
                   display: 'block',
                   margin: '0 auto',
                   padding: 0,
+                  height: 'auto',
                   verticalAlign: 'bottom',
                   backgroundColor: 'rgba(255,255,255,0.01)',
                   userSelect: 'none',

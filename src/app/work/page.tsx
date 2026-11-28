@@ -6,7 +6,7 @@ import { SheetLabel } from '@/components/SheetLabel'
 import { ScrambleTitle } from '@/components/ScrambleTitle'
 
 export const metadata: Metadata = {
-  title: 'Work Archive — Hprxject',
+  title: 'Project — Hprxject',
   description: 'Complete archival index of graphic design projects, brand identities, and editorial print systems.',
 }
 
@@ -18,7 +18,7 @@ export default function WorkPage() {
     <div style={{ position: 'relative' }}>
       <section
         className="container"
-        aria-label="Archive Catalog"
+        aria-label="Project Catalog"
         style={{
           position: 'relative',
           paddingTop: 'var(--space-12)',
@@ -41,7 +41,7 @@ export default function WorkPage() {
             borderBottom: '1px solid var(--line)',
           }}
         >
-          <SheetLabel current={2} total={3} label="COMPLETE ARCHIVE" />
+          <SheetLabel current={2} total={3} label="COMPLETE PROJECT" />
           <span
             className="label"
             style={{ fontSize: 'var(--text-xs)', opacity: 0.4 }}
@@ -53,7 +53,7 @@ export default function WorkPage() {
         {/* Page Title with Subtle Misregistration */}
         <header style={{ marginBottom: 'var(--space-12)' }}>
           <ScrambleTitle
-            text="Archive"
+            text="Project"
             as="h1"
             style={{
               fontSize: 'clamp(2.75rem, 8vw, 6.5rem)',

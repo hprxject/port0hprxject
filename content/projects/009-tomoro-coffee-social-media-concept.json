@@ -1,0 +1,30 @@
+{
+  "title": "Tomoro Coffee Social Media Concept",
+  "slug": "tomoro-coffee-social-media-concept",
+  "category": "Social Media",
+  "year": 2026,
+  "client": "Personal Project",
+  "role": "Designer, Art Director",
+  "tools": [
+    "Illustrator",
+    "Photshop"
+  ],
+  "cover": "/projects/tomoro-coffee-social-media-concept/plate-01.png",
+  "images": [
+    {
+      "src": "/projects/tomoro-coffee-social-media-concept/plate-01.png",
+      "alt": "Tomoro Coffee Social Media Concept visual plate 1"
+    },
+    {
+      "src": "/projects/tomoro-coffee-social-media-concept/plate-02.png",
+      "alt": "Tomoro Coffee Social Media Concept visual plate 2"
+    },
+    {
+      "src": "/projects/tomoro-coffee-social-media-concept/plate-03.png",
+      "alt": "Tomoro Coffee Social Media Concept visual plate 3"
+    }
+  ],
+  "description": "A personal project exploring social media post designs for Tomoro Coffee. The focus is on capturing the energy of a modern, youthful coffee brand through bold product photography, vibrant color accents, and punchy typography, so menu launches and promos stand out in a crowded feed. Created as an exercise in designing food and beverage content that feels fresh, appetizing, and consistent across a series of posts. This is an independent concept and is not affiliated with Tomoro Coffee.",
+  "featured": true,
+  "order": 9
+}
