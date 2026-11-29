@@ -21,15 +21,15 @@ export function WorkCatalog({ projects, categories }: WorkCatalogProps) {
 
   return (
     <div className="work-catalog-container">
-      {/* ── Category Filter (Raw Mono Text, No Pills) ── */}
+      {/* ── Category Filter (Clear Sharp-Edged Buttons) ── */}
       <nav
-        aria-label="Filter kategori arsip"
+        aria-label="Filter kategori project"
         className="work-filter-bar"
         style={{
           display: 'flex',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: 'var(--space-2) var(--space-4)',
+          gap: 'var(--space-2)',
           paddingBottom: 'var(--space-6)',
           marginBottom: 'var(--space-6)',
           borderBottom: '1px solid var(--line)',
@@ -39,11 +39,11 @@ export function WorkCatalog({ projects, categories }: WorkCatalogProps) {
           className="label"
           style={{
             fontSize: 'var(--text-xs)',
-            opacity: 0.4,
+            opacity: 0.45,
             marginRight: 'var(--space-2)',
           }}
         >
-          FILTER /
+          FILTER //
         </span>
 
         {/* 'ALL' option */}
@@ -53,19 +53,18 @@ export function WorkCatalog({ projects, categories }: WorkCatalogProps) {
           className="work-filter-btn label"
           style={{
             minHeight: 44,
-            padding: 'var(--space-2) 0',
-            color: selectedCategory === 'ALL' ? 'var(--ink)' : 'var(--fg)',
-            opacity: selectedCategory === 'ALL' ? 1 : 0.6,
-            textDecoration: selectedCategory === 'ALL' ? 'underline' : 'none',
-            textUnderlineOffset: '6px',
-            textDecorationThickness: '1px',
-            letterSpacing: '0.16em',
-            transition: 'opacity var(--transition-fast), color var(--transition-fast)',
+            padding: '0 var(--space-4)',
+            border: `1px solid ${selectedCategory === 'ALL' ? 'var(--ink)' : 'var(--line)'}`,
+            backgroundColor: selectedCategory === 'ALL' ? 'var(--ink)' : 'transparent',
+            color: selectedCategory === 'ALL' ? '#FFFFFF' : 'var(--fg)',
+            borderRadius: 0,
+            letterSpacing: '0.14em',
+            fontSize: 'var(--text-xs)',
             cursor: 'pointer',
           }}
           aria-pressed={selectedCategory === 'ALL'}
         >
-          [ALL ({projects.length})]
+          ALL ({projects.length})
         </button>
 
         {/* Individual categories */}
@@ -76,38 +75,26 @@ export function WorkCatalog({ projects, categories }: WorkCatalogProps) {
           const isSelected = selectedCategory === cat
 
           return (
-            <span
+            <button
               key={cat}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-4)' }}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className="work-filter-btn label"
+              style={{
+                minHeight: 44,
+                padding: '0 var(--space-4)',
+                border: `1px solid ${isSelected ? 'var(--ink)' : 'var(--line)'}`,
+                backgroundColor: isSelected ? 'var(--ink)' : 'transparent',
+                color: isSelected ? '#FFFFFF' : 'var(--fg)',
+                borderRadius: 0,
+                letterSpacing: '0.14em',
+                fontSize: 'var(--text-xs)',
+                cursor: 'pointer',
+              }}
+              aria-pressed={isSelected}
             >
-              <span
-                className="label"
-                aria-hidden="true"
-                style={{ opacity: 0.25, userSelect: 'none' }}
-              >
-                /
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className="work-filter-btn label"
-                style={{
-                  minHeight: 44,
-                  padding: 'var(--space-2) 0',
-                  color: isSelected ? 'var(--ink)' : 'var(--fg)',
-                  opacity: isSelected ? 1 : 0.6,
-                  textDecoration: isSelected ? 'underline' : 'none',
-                  textUnderlineOffset: '6px',
-                  textDecorationThickness: '1px',
-                  letterSpacing: '0.16em',
-                  transition: 'opacity var(--transition-fast), color var(--transition-fast)',
-                  cursor: 'pointer',
-                }}
-                aria-pressed={isSelected}
-              >
-                {cat.toUpperCase()} ({count})
-              </button>
-            </span>
+              {cat.toUpperCase()} ({count})
+            </button>
           )
         })}
       </nav>

@@ -74,6 +74,11 @@ export default function AdminPage() {
   const [heroSaving, setHeroSaving] = useState(false)
   const [heroNotice, setHeroNotice] = useState('')
   const [isDraggingGif, setIsDraggingGif] = useState(false)
+  const [heroProjectSlugs, setHeroProjectSlugs] = useState<string[]>([])
+  const [draggedProjectSlug, setDraggedProjectSlug] = useState<string | null>(null)
+  const [dragOverProjectSlug, setDragOverProjectSlug] = useState<string | null>(null)
+  const [reorderSaving, setReorderSaving] = useState(false)
+  const [reorderNotice, setReorderNotice] = useState('')
 
   // Auto-slugify when title changes in new project mode
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -177,13 +182,18 @@ export default function AdminPage() {
         setHeroMode(data.heroMode === 'gif' ? 'gif' : 'cards')
         setHeroGifUrl(data.heroGif || '')
         setHeroGifPreview(data.heroGif || '')
+        setHeroProjectSlugs(Array.isArray(data.heroProjectSlugs) ? data.heroProjectSlugs : [])
       }
     } catch {
       // ignore
     }
   }
 
-  const saveHeroConfig = async (nextMode: 'cards' | 'gif', fileToUpload?: File | null) => {
+  const saveHeroConfig = async (
+    nextMode: 'cards' | 'gif',
+    fileToUpload?: File | null,
+    slugsOverride?: string[]
+  ) => {
     setHeroSaving(true)
     setHeroNotice('')
     setErrorMsg('')
@@ -193,6 +203,8 @@ export default function AdminPage() {
       if (fileToUpload) {
         fd.append('gifFile', fileToUpload)
       }
+      const slugsToSave = slugsOverride !== undefined ? slugsOverride : heroProjectSlugs
+      fd.append('heroProjectSlugs', JSON.stringify(slugsToSave))
       const res = await fetch('/api/admin/hero', {
         method: 'POST',
         body: fd,
@@ -206,16 +218,81 @@ export default function AdminPage() {
         setHeroGifUrl(data.heroGif)
         setHeroGifPreview(data.heroGif)
       }
+      if (Array.isArray(data.heroProjectSlugs)) {
+        setHeroProjectSlugs(data.heroProjectSlugs)
+      }
       setHeroGifFile(null)
       setHeroNotice(
         data.heroMode === 'gif'
           ? 'Mode Hero aktif: GIF Showcase.'
-          : 'Mode Hero aktif: Animasi Kartu Bergerak.'
+          : 'Pengaturan Kartu Bergerak tersimpan.'
       )
     } catch (err: any) {
       setErrorMsg(err.message || 'Gagal menyimpan pengaturan hero.')
     } finally {
       setHeroSaving(false)
+    }
+  }
+
+  const toggleHeroProjectSlug = (slugToToggle: string) => {
+    setHeroNotice('')
+    setHeroProjectSlugs((prev) =>
+      prev.includes(slugToToggle)
+        ? prev.filter((s) => s !== slugToToggle)
+        : [...prev, slugToToggle]
+    )
+  }
+
+  const handleProjectReorderDrop = async (targetSlug: string) => {
+    if (!draggedProjectSlug || draggedProjectSlug === targetSlug) {
+      setDraggedProjectSlug(null)
+      setDragOverProjectSlug(null)
+      return
+    }
+
+    const fromIndex = projectsList.findIndex((p) => p.slug === draggedProjectSlug)
+    const toIndex = projectsList.findIndex((p) => p.slug === targetSlug)
+    if (fromIndex === -1 || toIndex === -1) {
+      setDraggedProjectSlug(null)
+      setDragOverProjectSlug(null)
+      return
+    }
+
+    const reordered = [...projectsList]
+    const [moved] = reordered.splice(fromIndex, 1)
+    reordered.splice(toIndex, 0, moved)
+
+    // Optimistic UI update with refreshed index labels
+    const withUpdatedIndex = reordered.map((item, idx) => ({
+      ...item,
+      index: String(idx + 1).padStart(3, '0'),
+    }))
+    setProjectsList(withUpdatedIndex)
+    setDraggedProjectSlug(null)
+    setDragOverProjectSlug(null)
+    setReorderSaving(true)
+    setReorderNotice('')
+    setErrorMsg('')
+
+    try {
+      const res = await fetch('/api/admin/projects', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slugs: withUpdatedIndex.map((p) => p.slug) }),
+      })
+      const data = await res.json()
+      if (!data.success) {
+        throw new Error(data.error || 'Gagal menyimpan urutan proyek.')
+      }
+      if (Array.isArray(data.projects)) {
+        setProjectsList(data.projects)
+      }
+      setReorderNotice('Urutan tampilan project berhasil diperbarui.')
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Gagal mengubah urutan proyek.')
+      loadProjects()
+    } finally {
+      setReorderSaving(false)
     }
   }
 
@@ -652,7 +729,7 @@ export default function AdminPage() {
               display: 'flex',
               flexWrap: 'wrap',
               gap: 'var(--space-3)',
-              marginBottom: heroMode === 'gif' ? 'var(--space-6)' : 0,
+              marginBottom: 'var(--space-6)',
             }}
           >
             <button
@@ -695,6 +772,157 @@ export default function AdminPage() {
               [2] UPLOAD GIF SAJA
             </button>
           </div>
+
+          {heroMode === 'cards' && (
+            <div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 'var(--space-3)',
+                  marginBottom: 'var(--space-3)',
+                }}
+              >
+                <span className="label" style={{ fontSize: 'var(--text-xs)', opacity: 0.7 }}>
+                  PILIH PROJECT UNTUK KARTU BERGERAK ({heroProjectSlugs.length > 0 ? `${heroProjectSlugs.length} DIPILIH` : 'DEFAULT: SEMUA FEATURED'})
+                </span>
+                <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHeroNotice('')
+                      setHeroProjectSlugs(projectsList.map((p) => p.slug))
+                    }}
+                    className="label"
+                    style={{
+                      padding: '4px 10px',
+                      border: '1px solid var(--line)',
+                      backgroundColor: 'transparent',
+                      color: 'var(--fg)',
+                      fontSize: '10px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    PILIH SEMUA
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHeroNotice('')
+                      setHeroProjectSlugs([])
+                    }}
+                    className="label"
+                    style={{
+                      padding: '4px 10px',
+                      border: '1px solid var(--line)',
+                      backgroundColor: 'transparent',
+                      color: 'var(--fg)',
+                      fontSize: '10px',
+                      cursor: 'pointer',
+                      opacity: 0.7,
+                    }}
+                  >
+                    RESET DEFAULT
+                  </button>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+                  gap: 'var(--space-2)',
+                  marginBottom: 'var(--space-4)',
+                }}
+              >
+                {projectsList.map((p) => {
+                  const isSelected = heroProjectSlugs.includes(p.slug)
+                  return (
+                    <button
+                      key={p.slug}
+                      type="button"
+                      onClick={() => toggleHeroProjectSlug(p.slug)}
+                      aria-pressed={isSelected}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 'var(--space-3)',
+                        padding: 'var(--space-2) var(--space-3)',
+                        border: `1px solid ${isSelected ? 'var(--ink)' : 'var(--line)'}`,
+                        backgroundColor: isSelected ? 'rgba(28, 129, 218, 0.12)' : 'transparent',
+                        color: 'var(--fg)',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        minHeight: 48,
+                      }}
+                    >
+                      <span
+                        className="label"
+                        style={{
+                          fontSize: '10px',
+                          color: isSelected ? 'var(--ink)' : 'var(--fg)',
+                          opacity: isSelected ? 1 : 0.4,
+                          flexShrink: 0,
+                        }}
+                      >
+                        {isSelected ? '[✓]' : '[ ]'}
+                      </span>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={p.cover}
+                        alt=""
+                        style={{
+                          width: 36,
+                          height: 28,
+                          objectFit: 'cover',
+                          border: '1px solid var(--line)',
+                          flexShrink: 0,
+                        }}
+                      />
+                      <span style={{ minWidth: 0, flex: 1 }}>
+                        <span
+                          style={{
+                            display: 'block',
+                            fontFamily: 'var(--font-mono)',
+                            fontSize: '11px',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {p.index} — {p.title}
+                        </span>
+                        <span className="label" style={{ fontSize: '9px', opacity: 0.5 }}>
+                          {p.category}
+                        </span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                disabled={heroSaving}
+                onClick={() => saveHeroConfig('cards', null, heroProjectSlugs)}
+                className="label"
+                style={{
+                  minHeight: 44,
+                  padding: '0 var(--space-6)',
+                  border: '1px solid var(--ink)',
+                  backgroundColor: 'var(--ink)',
+                  color: '#FFFFFF',
+                  fontSize: 'var(--text-xs)',
+                  letterSpacing: '0.14em',
+                  cursor: heroSaving ? 'wait' : 'pointer',
+                }}
+              >
+                {heroSaving ? 'MENYIMPAN...' : 'SIMPAN PILIHAN KARTU'}
+              </button>
+            </div>
+          )}
 
           {heroMode === 'gif' && (
             <div>
@@ -1389,6 +1617,8 @@ export default function AdminPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 'var(--space-2)',
               marginBottom: 'var(--space-4)',
               paddingBottom: 'var(--space-3)',
               borderBottom: '1px solid var(--line)',
@@ -1398,26 +1628,77 @@ export default function AdminPage() {
               EXISTING ARCHIVE RECORDS [{String(projectsList.length).padStart(2, '0')}]
             </span>
             <span className="label" style={{ fontSize: 'var(--text-xs)', color: 'var(--ink)' }}>
-              CLICK [EDIT] TO REVISE
+              {reorderSaving
+                ? 'MENYIMPAN URUTAN...'
+                : reorderNotice
+                ? `✓ ${reorderNotice}`
+                : 'DRAG BARIS UNTUK UBAH URUTAN // CLICK [EDIT] TO REVISE'}
             </span>
           </div>
 
           <div style={{ border: '1px solid var(--line)' }}>
-            {projectsList.map((p, idx) => (
+            {projectsList.map((p, idx) => {
+              const isDragged = draggedProjectSlug === p.slug
+              const isDragOver = dragOverProjectSlug === p.slug && draggedProjectSlug !== p.slug
+              return (
               <div
                 key={p.slug}
+                draggable
+                onDragStart={() => {
+                  setDraggedProjectSlug(p.slug)
+                  setReorderNotice('')
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  if (dragOverProjectSlug !== p.slug) {
+                    setDragOverProjectSlug(p.slug)
+                  }
+                }}
+                onDragLeave={() => {
+                  if (dragOverProjectSlug === p.slug) {
+                    setDragOverProjectSlug(null)
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  handleProjectReorderDrop(p.slug)
+                }}
+                onDragEnd={() => {
+                  setDraggedProjectSlug(null)
+                  setDragOverProjectSlug(null)
+                }}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'minmax(40px, 56px) 1fr minmax(100px, 160px) minmax(50px, 70px) auto',
+                  gridTemplateColumns: '24px minmax(40px, 56px) 1fr minmax(100px, 160px) minmax(50px, 70px) auto',
                   alignItems: 'center',
                   gap: 'var(--space-4)',
                   padding: 'var(--space-3) var(--space-4)',
                   borderBottom: idx < projectsList.length - 1 ? '1px solid var(--line)' : 'none',
+                  borderTop: isDragOver ? '2px solid var(--ink)' : '2px solid transparent',
                   fontSize: 'var(--text-xs)',
                   fontFamily: 'var(--font-mono)',
-                  backgroundColor: editingProject?.slug === p.slug ? 'rgba(28, 129, 218, 0.08)' : 'transparent',
+                  backgroundColor: isDragOver
+                    ? 'rgba(28, 129, 218, 0.14)'
+                    : editingProject?.slug === p.slug
+                    ? 'rgba(28, 129, 218, 0.08)'
+                    : 'transparent',
+                  opacity: isDragged ? 0.45 : 1,
+                  cursor: 'grab',
                 }}
               >
+                <span
+                  aria-hidden="true"
+                  title="Seret untuk mengubah urutan"
+                  style={{
+                    color: 'var(--fg)',
+                    opacity: 0.45,
+                    letterSpacing: '-1px',
+                    userSelect: 'none',
+                    fontSize: '12px',
+                  }}
+                >
+                  ⋮⋮
+                </span>
                 <span style={{ color: 'var(--ink)' }}>{p.index}</span>
                 <span style={{ color: 'var(--fg)', fontWeight: 500 }}>
                   {p.title}
@@ -1482,7 +1763,8 @@ export default function AdminPage() {
                   </Link>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
         </section>
 

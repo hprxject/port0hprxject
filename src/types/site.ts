@@ -48,6 +48,7 @@ export interface SiteConfig {
   heroText: string
   heroMode?: 'cards' | 'gif'
   heroGif?: string
+  heroProjectSlugs?: string[]
   ink: string
   locale: string
   openGraph: SiteOpenGraph

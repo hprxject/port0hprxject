@@ -55,28 +55,23 @@ function CatalogEntry({ project }: CatalogEntryProps) {
       <Link
         href={`/work/${project.slug}` as Route}
         className="catalog-link"
-        aria-label={`${project.index} — ${project.title}, ${project.category}, ${project.year}`}
+        aria-label={`${project.title}, ${project.category}, ${project.year}`}
       >
         <div className="catalog-row-content">
-          {/* 1. Paling Kiri: Nomor Indeks */}
-          <span className="catalog-index label">
-            {project.index}
-          </span>
-
-          {/* 2. Tengah: Thumbnail Kecil (tanpa filter, tanpa animasi) */}
+          {/* 1. Kiri: Thumbnail Kecil (tanpa filter, tanpa animasi) */}
           <div className="catalog-thumb-frame" aria-hidden="true">
             <Image
               src={project.cover}
               alt=""
               fill
-              sizes="(max-width: 767px) 80px, 120px"
+              sizes="(max-width: 767px) 92px, 168px"
               quality={95}
               className="catalog-thumb-img"
               unoptimized={project.cover.endsWith('.svg')}
             />
           </div>
 
-          {/* 3. Kanan: Tulisan (Judul di atas, Kategori/Meta di bawah) */}
+          {/* 2. Kanan: Tulisan (Judul di atas, Kategori/Meta di bawah) */}
           <div className="catalog-text-block">
             <h3 className="catalog-title">
               {project.title}

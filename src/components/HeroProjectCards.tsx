@@ -17,7 +17,7 @@ export function HeroProjectCards({
   heroMode = 'cards',
   heroGif,
 }: HeroProjectCardsProps) {
-  const items = projects.slice(0, 5)
+  const items = projects
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null)
   const { displayText: scrambleBrand, elementRef: brandRef } = useScrambleText('HPRXJECT', { speed: 38 })
 
@@ -103,12 +103,6 @@ export function HeroProjectCards({
                     unoptimized={project.cover.endsWith('.svg')}
                   />
                   <div className="hero-scroll-card-tint" aria-hidden="true" />
-                </div>
-
-                {/* Index tag */}
-                <div className="hero-card-tag label">
-                  <span>{project.index}</span>
-                  <span>{`/ ${project.category.toUpperCase()}`}</span>
                 </div>
 
                 {/* Hover popup */}

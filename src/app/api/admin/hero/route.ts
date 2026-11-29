@@ -13,6 +13,7 @@ export async function GET() {
       success: true,
       heroMode: site.heroMode === 'gif' ? 'gif' : 'cards',
       heroGif: site.heroGif || '',
+      heroProjectSlugs: Array.isArray(site.heroProjectSlugs) ? site.heroProjectSlugs : [],
     })
   } catch (error: any) {
     return NextResponse.json(
@@ -28,6 +29,7 @@ export async function POST(req: NextRequest) {
     const modeRaw = (formData.get('heroMode') as string) || 'cards'
     const heroMode: 'cards' | 'gif' = modeRaw === 'gif' ? 'gif' : 'cards'
     const gifFile = formData.get('gifFile') as File | null
+    const heroProjectSlugsRaw = formData.get('heroProjectSlugs') as string | null
 
     const raw = fs.readFileSync(SITE_CONFIG_PATH, 'utf-8')
     const site = JSON.parse(raw)
@@ -67,6 +69,16 @@ export async function POST(req: NextRequest) {
     if (heroGif) {
       site.heroGif = heroGif
     }
+    if (heroProjectSlugsRaw !== null) {
+      try {
+        const parsed = JSON.parse(heroProjectSlugsRaw)
+        if (Array.isArray(parsed)) {
+          site.heroProjectSlugs = parsed.filter((s): s is string => typeof s === 'string')
+        }
+      } catch {
+        // ignore invalid JSON
+      }
+    }
 
     fs.writeFileSync(SITE_CONFIG_PATH, JSON.stringify(site, null, 2), 'utf-8')
 
@@ -74,6 +86,7 @@ export async function POST(req: NextRequest) {
       success: true,
       heroMode,
       heroGif,
+      heroProjectSlugs: Array.isArray(site.heroProjectSlugs) ? site.heroProjectSlugs : [],
     })
   } catch (error: any) {
     return NextResponse.json(

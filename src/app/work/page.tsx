@@ -46,7 +46,7 @@ export default function WorkPage() {
             className="label"
             style={{ fontSize: 'var(--text-xs)', opacity: 0.4 }}
           >
-            INDEX: 001—{String(allProjects.length).padStart(3, '0')}
+            TOTAL: {allProjects.length} PROJECTS
           </span>
         </div>
 

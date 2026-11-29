@@ -1,4 +1,4 @@
-import { getFeaturedProjects, getLatestProjects, getSiteConfig } from '@/lib/content'
+import { getAllProjects, getFeaturedProjects, getLatestProjects, getSiteConfig } from '@/lib/content'
 import { CatalogTable } from '@/components/CatalogTable'
 import { ContactEmailCopy } from '@/components/ContactEmailCopy'
 import { ClientTicker } from '@/components/ClientTicker'
@@ -10,9 +10,19 @@ import { ScrambleTitle } from '@/components/ScrambleTitle'
 
 export default function Home() {
   const site = getSiteConfig()
+  const allProjects = getAllProjects()
   const featuredProjects = getFeaturedProjects()
   const latestProjects = getLatestProjects(3)
   const contact = site.contact
+
+  const customHeroProjects =
+    site.heroProjectSlugs && site.heroProjectSlugs.length > 0
+      ? site.heroProjectSlugs
+          .map((slug) => allProjects.find((p) => p.slug === slug))
+          .filter((p): p is NonNullable<typeof p> => Boolean(p))
+      : []
+
+  const heroProjects = customHeroProjects.length > 0 ? customHeroProjects : featuredProjects
 
   const socialLinks = [
     {
@@ -84,7 +94,7 @@ export default function Home() {
 
         {/* Content Object: Moving Project Cards OR Uploaded GIF */}
         <HeroProjectCards
-          projects={featuredProjects}
+          projects={heroProjects}
           heroMode={site.heroMode}
           heroGif={site.heroGif}
         />

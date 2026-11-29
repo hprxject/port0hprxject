@@ -385,3 +385,74 @@ export async function DELETE(req: NextRequest) {
     )
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json()
+    const slugs = body?.slugs as string[] | undefined
+
+    if (!Array.isArray(slugs) || slugs.length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'Daftar slug proyek wajib diisi.' },
+        { status: 400 }
+      )
+    }
+
+    const files = fs.readdirSync(PROJECTS_DIR).filter((f) => f.endsWith('.json'))
+    const bySlug = new Map<string, { fileName: string; data: any }>()
+
+    for (const f of files) {
+      const fullPath = path.join(PROJECTS_DIR, f)
+      const parsed = JSON.parse(fs.readFileSync(fullPath, 'utf-8'))
+      if (parsed?.slug) {
+        bySlug.set(parsed.slug, { fileName: f, data: parsed })
+      }
+    }
+
+    // Build final ordered list (requested slugs first, then any remaining)
+    const orderedEntries: Array<{ fileName: string; data: any }> = []
+    const seen = new Set<string>()
+
+    for (const slug of slugs) {
+      const entry = bySlug.get(slug)
+      if (entry && !seen.has(slug)) {
+        orderedEntries.push(entry)
+        seen.add(slug)
+      }
+    }
+    for (const [slug, entry] of bySlug.entries()) {
+      if (!seen.has(slug)) {
+        orderedEntries.push(entry)
+        seen.add(slug)
+      }
+    }
+
+    // Remove old JSON files first to avoid filename collisions when order numbers swap
+    for (const entry of orderedEntries) {
+      const oldPath = path.join(PROJECTS_DIR, entry.fileName)
+      if (fs.existsSync(oldPath)) {
+        fs.unlinkSync(oldPath)
+      }
+    }
+
+    // Write updated JSON files with sequential order
+    orderedEntries.forEach((entry, idx) => {
+      const newOrder = idx + 1
+      const paddedOrder = String(newOrder).padStart(3, '0')
+      const updated = { ...entry.data, order: newOrder }
+      const newFilePath = path.join(PROJECTS_DIR, `${paddedOrder}-${updated.slug}.json`)
+      fs.writeFileSync(newFilePath, JSON.stringify(updated, null, 2), 'utf-8')
+    })
+
+    return NextResponse.json({
+      success: true,
+      projects: getAllProjects(),
+      gitCommand: 'git add . && git commit -m "reorder projects" && git push',
+    })
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error.message || 'Gagal mengubah urutan proyek.' },
+      { status: 500 }
+    )
+  }
+}

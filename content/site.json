@@ -1,8 +1,8 @@
 {
   "name": "HPRXJECT",
   "nameShort": "H",
-  "bio": "Independent graphic designer. Editorial systems, brand marks, and risograph print archives.",
-  "aboutBio": "Operating between digital media and physical production, Hprxject crafts versatile visual assets, custom apparel designs, print merchandise, and tailored social media graphics. The practice combines functional visual identity with bold graphic expression, delivering end-to-end design solutions from concept to final layout.",
+  "bio": "",
+  "aboutBio": "Hi, I'm Henri, a graphic designer who turns ideas into eye-catching visuals. I create social media posts, posters, merchandise, and apparel designs. Let's bring your project to life.",
   "photo": "/avatar.png",
   "cv": "/cv.pdf",
   "specialization": [
@@ -35,7 +35,7 @@
   ],
   "experience": [
     {
-      "period": "2020 – PRESENT",
+      "period": "2022 – PRESENT",
       "role": "Lead Designer & Founder",
       "company": "Hprxject",
       "description": "Providing comprehensive graphic design services: apparel, merchandise, social media, and brand identity."
@@ -85,7 +85,7 @@
     }
   ],
   "heroText": "Graphic. Print. Archive.",
-  "heroMode": "gif",
+  "heroMode": "cards",
   "ink": "#1C81DA",
   "locale": "en",
   "openGraph": {
@@ -93,5 +93,13 @@
     "description": "Graphic design archive. Identity, editorial, and print systems.",
     "image": "/og-image.png"
   },
-  "heroGif": "/hero-showcase-1795859131675.png"
+  "heroGif": "/hero-showcase-1795859131675.png",
+  "heroProjectSlugs": [
+    "deadlock-by-valve",
+    "bca-social-media-concept",
+    "zenless-zone-zero-by-mihoyo",
+    "grab-social-media-redesign",
+    "vtuber-thumbnail",
+    "shopee-social-media-concept"
+  ]
 }
