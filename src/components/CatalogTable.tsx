@@ -28,10 +28,10 @@ export function CatalogTable({ projects, compact = false }: CatalogTableProps) {
         <div className="catalog-compact-footer">
           <Link
             href={'/work' as Route}
-            className="label catalog-view-all-link"
+            className="catalog-view-all-link"
           >
-            VIEW ALL ARCHIVES
-            <span aria-hidden="true">→</span>
+            <span>SEE MORE PROJECT</span>
+            <span aria-hidden="true" style={{ lineHeight: 1 }}>→</span>
           </Link>
         </div>
       )}
