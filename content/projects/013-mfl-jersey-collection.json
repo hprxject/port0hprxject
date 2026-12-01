@@ -1,0 +1,49 @@
+{
+  "title": "MFL Jersey Collection",
+  "slug": "mfl-jersey-collection",
+  "category": "Brand Identity",
+  "year": 2026,
+  "client": "MUSLIM FOOTBALL LEAGUE",
+  "role": "Designer, Art Director",
+  "tools": [
+    "Photoshop"
+  ],
+  "cover": "/projects/mfl-jersey-collection/plate-01.png",
+  "images": [
+    {
+      "src": "/projects/mfl-jersey-collection/plate-01.png",
+      "alt": "MFL Jersey Collection visual plate 1"
+    },
+    {
+      "src": "/projects/mfl-jersey-collection/plate-02.png",
+      "alt": "MFL Jersey Collection visual plate 2"
+    },
+    {
+      "src": "/projects/mfl-jersey-collection/plate-03.png",
+      "alt": "MFL Jersey Collection visual plate 3"
+    },
+    {
+      "src": "/projects/mfl-jersey-collection/plate-04.png",
+      "alt": "MFL Jersey Collection visual plate 4"
+    },
+    {
+      "src": "/projects/mfl-jersey-collection/plate-05.png",
+      "alt": "MFL Jersey Collection visual plate 5"
+    },
+    {
+      "src": "/projects/mfl-jersey-collection/plate-06.png",
+      "alt": "MFL Jersey Collection visual plate 6"
+    },
+    {
+      "src": "/projects/mfl-jersey-collection/plate-07.png",
+      "alt": "MFL Jersey Collection visual plate 7"
+    },
+    {
+      "src": "/projects/mfl-jersey-collection/plate-08.png",
+      "alt": "MFL Jersey Collection visual plate 8"
+    }
+  ],
+  "description": "This jersey collection was created as a commissioned project for a client who came with a clear vision for their team's identity. All core concepts, including the theme, color direction, and overall style, were provided by the client. My role was to translate their ideas into polished designs that stay true to their vision while meeting the practical needs of a football jersey.",
+  "featured": false,
+  "order": 13
+}
